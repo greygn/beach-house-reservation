@@ -9,7 +9,7 @@
         <label>Количество<br><input type="number" name="quantity" min="0" required class="w-24"></label>
         <label>Цена за час<br><input type="number" name="price_hour" min="0" step="0.01" required class="w-28"></label>
         <label>Фото<br><input type="file" name="picture" accept="image/jpeg,image/png,image/webp"></label>
-        <button class="bg-gray-900 px-4 py-1.5 text-white hover:bg-gray-700">Добавить</button>
+        <button class="btn btn-primary">Добавить</button>
     </form>
 
     <table class="w-full border-collapse text-left text-sm">

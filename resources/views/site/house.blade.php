@@ -6,7 +6,7 @@
     <a href="{{ route('houses') }}" class="text-sm text-sea-700 hover:underline">← Все домики</a>
 
     <div class="mt-3 grid gap-8 md:grid-cols-2">
-        <section>
+        <section class="card-sand p-5">
             @if ($house->picture_url)
                 <img src="{{ $house->picture_url }}" alt="" class="mb-4 h-56 w-full object-cover">
             @endif
@@ -21,7 +21,7 @@
             </dl>
         </section>
 
-        <section>
+        <section class="card-sand p-5">
             <h2 class="mb-3 font-semibold">Бронирование</h2>
 
             @guest
@@ -48,7 +48,7 @@
                     @if ($services->isNotEmpty())
                         <fieldset>
                             <legend class="text-sm">Услуги специалистов</legend>
-                            <div class="mt-1 divide-y divide-sand-300 border border-sand-300 bg-sand-50">
+                            <div class="mt-1 card-sand divide-y divide-sand-200 overflow-hidden">
                                 @foreach ($services as $service)
                                     <div data-service="{{ $service->id }}" data-price="{{ $service->price_hour }}" class="px-3 py-2 text-sm">
                                         <label>
@@ -64,7 +64,7 @@
                     @if ($addons->isNotEmpty())
                         <fieldset>
                             <legend class="text-sm">Дополнительно</legend>
-                            <div class="mt-1 divide-y divide-sand-300 border border-sand-300 bg-sand-50">
+                            <div class="mt-1 card-sand divide-y divide-sand-200 overflow-hidden">
                                 @foreach ($addons as $addon)
                                     <div data-addon="{{ $addon->id }}" data-price="{{ $addon->price_hour }}"
                                          class="flex items-center gap-3 px-3 py-2 text-sm">
@@ -86,7 +86,7 @@
 
                     <p data-estimate class="text-sm font-semibold"></p>
 
-                    <button class="bg-sea-700 px-4 py-2 text-sm text-white hover:bg-sea-800">Забронировать</button>
+                    <button class="btn btn-primary w-full !py-2.5">Забронировать</button>
                 </form>
             @endguest
         </section>

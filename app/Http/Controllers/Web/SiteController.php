@@ -8,13 +8,20 @@ use App\Models\Addon;
 use App\Models\Booking;
 use App\Models\House;
 use App\Models\HouseType;
-use App\Models\Review;
 use App\Models\Service;
+use App\Services\ReviewService;
+use App\Services\StaffService;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
 
 class SiteController extends Controller
 {
+    public function __construct(
+        private readonly ReviewService $reviews,
+        private readonly StaffService $staff,
+    ) {
+    }
+
     public function houses(Request $request): View
     {
         $houses = House::with('houseType')
@@ -31,17 +38,11 @@ class SiteController extends Controller
 
     public function house(House $house): View
     {
-        $reviews = Review::published()
-            ->whereHas('booking', fn ($q) => $q->where('house_id', $house->id))
-            ->with('booking.user:id,name')
-            ->latest('review_date')
-            ->get();
-
         return view('site.house', [
             'house' => $house->load('houseType'),
             'addons' => Addon::orderBy('addon_name')->get(),
             'services' => Service::orderBy('name')->get(),
-            'reviews' => $reviews,
+            'reviews' => $this->reviews->publishedForHouse($house)->get(),
         ]);
     }
 
@@ -54,17 +55,7 @@ class SiteController extends Controller
 
     public function staff(Request $request): View
     {
-        $user = $request->user();
-
-        return view('site.staff', [
-            'shifts' => $user->shifts()->where('time_end', '>', now())->orderBy('time_start')->get(),
-            'assignments' => $user->assignments()
-                ->whereHas('booking', fn ($q) => $q->active())
-                ->where('time_end', '>', now())
-                ->with(['service', 'booking.house'])
-                ->orderBy('time_start')
-                ->get(),
-        ]);
+        return view('site.staff', $this->staff->schedule($request->user()));
     }
 
     public function bookings(Request $request): View

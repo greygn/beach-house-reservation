@@ -8,34 +8,44 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-sand-100 font-sans text-ink">
-    <header class="border-b border-sand-300 bg-sand-50">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-            <a href="{{ route('houses') }}" class="mr-auto text-lg font-semibold text-sea-800">Пляжные домики</a>
+    <header class="sticky top-0 z-20 border-b border-sand-200 bg-sand-50">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+            <a href="{{ route('houses') }}" class="mr-auto text-lg font-semibold tracking-tight text-sea-800">Пляжные домики</a>
 
-            <a href="{{ route('houses') }}" class="text-sm hover:text-sea-700">Домики</a>
+            @php
+                $link = fn ($active) => 'rounded-full px-3 py-1 text-sm transition '.($active ? 'bg-sea-100 font-medium text-sea-800' : 'hover:bg-sea-50');
+            @endphp
 
-            @auth
-                <a href="{{ route('bookings') }}" class="text-sm hover:text-sea-700">Мои брони</a>
-                @if (auth()->user()->is_staff)
-                    <a href="{{ route('staff') }}" class="text-sm hover:text-sea-700">Мои смены</a>
-                @endif
-                @if (auth()->user()->is_admin)
-                    <a href="{{ route('admin.bookings') }}" class="text-sm hover:text-sea-700">Администрирование</a>
-                @endif
-                <span class="text-sm text-ink/60">{{ auth()->user()->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="text-sm text-sea-700 hover:underline">Выйти</button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="text-sm hover:text-sea-700">Войти</a>
-                <a href="{{ route('register') }}" class="text-sm hover:text-sea-700">Регистрация</a>
-            @endauth
+            <nav class="flex flex-wrap items-center gap-1">
+                <a href="{{ route('houses') }}" class="{{ $link(request()->routeIs('houses*')) }}">Домики</a>
+                @auth
+                    <a href="{{ route('bookings') }}" class="{{ $link(request()->routeIs('bookings*')) }}">Мои брони</a>
+                    @if (auth()->user()->is_staff)
+                        <a href="{{ route('staff') }}" class="{{ $link(request()->routeIs('staff')) }}">Мои смены</a>
+                    @endif
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('admin.stats') }}" class="{{ $link(false) }}">Администрирование</a>
+                    @endif
+                @endauth
+            </nav>
+
+            <div class="flex items-center gap-3">
+                @auth
+                    <span class="text-sm text-ink/60">{{ auth()->user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn btn-ghost !py-1">Выйти</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-ghost !py-1">Войти</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary !py-1">Регистрация</a>
+                @endauth
+            </div>
         </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-8">
-        <p id="page-error" class="mb-4 hidden border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"></p>
+    <main class="mx-auto max-w-6xl px-4 py-8">
+        <p id="page-error" class="alert alert-error mb-4 hidden"></p>
         @yield('content')
     </main>
 </body>

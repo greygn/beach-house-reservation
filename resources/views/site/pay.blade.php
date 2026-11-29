@@ -11,7 +11,7 @@
     @elseif ($booking->status !== \App\Enums\BookingStatus::Active)
         <p class="text-sm">Оплатить можно только подтверждённую бронь. <a href="{{ route('bookings') }}" class="text-sea-700 underline">Мои брони</a></p>
     @else
-        <form data-api="/api/bookings/{{ $booking->id }}/pay" data-redirect="/bookings" autocomplete="off" class="max-w-sm space-y-3 text-sm">
+        <form data-api="/api/bookings/{{ $booking->id }}/pay" data-redirect="/bookings" autocomplete="off" class="card max-w-sm space-y-3 p-6 text-sm">
             <p data-error class="hidden text-red-700"></p>
             <p class="font-semibold">К оплате: {{ $booking->total_price }}</p>
             <label class="block">Номер карты
@@ -28,7 +28,7 @@
                     <input type="password" name="cvc" data-mask="cvc" inputmode="numeric" maxlength="3" placeholder="123" required class="mt-1 block w-full font-mono tracking-widest">
                 </label>
             </div>
-            <button class="bg-sea-700 px-4 py-2 text-white hover:bg-sea-800">Оплатить</button>
+            <button class="btn btn-primary w-full !py-2.5">Оплатить</button>
         </form>
     @endif
 @endsection

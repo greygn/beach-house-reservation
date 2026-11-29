@@ -7,42 +7,56 @@
     <title>@yield('title', 'Администрирование')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-white font-sans text-gray-900">
+<body class="min-h-screen bg-slate-50 font-sans text-gray-900">
     @php
-        $nav = [
-            'admin.bookings' => 'Брони',
-            'admin.reviews' => 'Отзывы',
-            'admin.houses' => 'Домики',
-            'admin.house-types' => 'Типы домиков',
-            'admin.addons' => 'Аддоны',
-            'admin.services' => 'Услуги',
-            'admin.staff' => 'Сотрудники',
-            'admin.statuses' => 'Статусы отзывов',
-            'admin.users' => 'Пользователи',
+        $groups = [
+            'Обзор' => ['admin.stats' => 'Статистика', 'admin.calendar' => 'Календарь'],
+            'Операции' => ['admin.bookings' => 'Брони', 'admin.reviews' => 'Отзывы'],
+            'Каталог' => [
+                'admin.houses' => 'Домики',
+                'admin.house-types' => 'Типы домиков',
+                'admin.addons' => 'Аддоны',
+                'admin.services' => 'Услуги',
+            ],
+            'Люди' => ['admin.staff' => 'Сотрудники', 'admin.users' => 'Пользователи'],
         ];
     @endphp
 
     <div class="flex min-h-screen flex-col md:flex-row">
-        <aside class="border-b border-gray-200 md:w-56 md:shrink-0 md:border-r md:border-b-0">
-            <div class="px-4 py-4 text-sm font-semibold">Администрирование</div>
-            <nav class="flex flex-wrap gap-x-4 gap-y-1 px-4 pb-4 md:block md:space-y-1 md:px-0 md:pb-0">
-                @foreach ($nav as $name => $label)
-                    <a href="{{ route($name) }}"
-                       class="block text-sm md:px-4 md:py-1.5 {{ request()->routeIs($name) ? 'font-semibold text-gray-900 md:bg-gray-100' : 'text-gray-600 hover:text-gray-900' }}">
-                        {{ $label }}
-                    </a>
+        <aside class="bg-sea-900 text-sea-100 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto">
+            <div class="flex items-center justify-between px-5 py-4 md:block">
+                <div class="text-base font-semibold text-white">Пляжные домики</div>
+            </div>
+
+            <nav class="flex flex-wrap gap-x-5 gap-y-3 px-5 pb-4 md:block md:space-y-5 md:px-3">
+                @foreach ($groups as $title => $items)
+                    <div>
+                        <div class="mb-1 px-2 text-[11px] font-semibold tracking-wider text-sea-300/70 uppercase">{{ $title }}</div>
+                        @foreach ($items as $name => $label)
+                            <a href="{{ route($name) }}"
+                               class="block rounded-lg px-2 py-1.5 text-sm transition {{ request()->routeIs($name) ? 'bg-white/15 font-medium text-white' : 'text-sea-100 hover:bg-white/10' }}">
+                                {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
                 @endforeach
-                <a href="{{ route('houses') }}" class="block text-sm text-gray-600 hover:text-gray-900 md:mt-4 md:px-4 md:py-1.5">На сайт</a>
-                <form method="POST" action="{{ route('logout') }}" class="md:px-4 md:py-1.5">
-                    @csrf
-                    <button class="text-sm text-gray-600 hover:text-gray-900">Выйти</button>
-                </form>
+
+                <div class="border-t border-white/10 pt-3 md:mt-2">
+                    <a href="{{ route('houses') }}" class="block rounded-lg px-2 py-1.5 text-sm text-sea-100 hover:bg-white/10">← На сайт</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="w-full rounded-lg px-2 py-1.5 text-left text-sm text-sea-100 hover:bg-white/10">Выйти</button>
+                    </form>
+                </div>
             </nav>
         </aside>
 
-        <main class="min-w-0 flex-1 px-4 py-6 md:px-8">
-            <h1 class="mb-5 text-xl font-semibold">@yield('title')</h1>
-            <p id="page-error" class="mb-4 hidden border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"></p>
+        <main class="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-8">
+            <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h1 class="text-2xl font-semibold tracking-tight">@yield('title')</h1>
+                @yield('actions')
+            </header>
+            <p id="page-error" class="alert alert-error mb-4 hidden"></p>
             @yield('content')
         </main>
     </div>

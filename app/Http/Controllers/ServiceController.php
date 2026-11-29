@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Services\ServiceCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
+    public function __construct(private readonly ServiceCatalog $catalog)
+    {
+    }
+
     // GET /services
     public function index(): JsonResponse
     {
@@ -45,11 +50,7 @@ class ServiceController extends Controller
     // DELETE /admin/services/{service}
     public function destroy(Service $service): JsonResponse
     {
-        if ($service->hasFutureBookings()) {
-            return response()->json(['message' => 'Услуга используется в ожидающих или подтверждённых будущих бронях.'], 409);
-        }
-
-        $service->delete();
+        $this->catalog->delete($service);
 
         return response()->json(null, 204);
     }

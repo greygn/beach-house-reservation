@@ -11,7 +11,7 @@
             $canReview = $booking->status === $active && $booking->time_end->isPast() && ! $booking->review;
         @endphp
 
-        <article class="mb-4 border border-sand-300 bg-sand-50 p-4 text-sm">
+        <article class="card-sand mb-4 p-5 text-sm">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <a href="{{ route('houses.show', $booking->house) }}" class="font-semibold text-sea-800 hover:underline">
                     {{ $booking->house->name }}
@@ -41,7 +41,7 @@
                 @if ($booking->paid_at)
                     <div class="mt-1 text-sea-700">Оплачено</div>
                 @elseif ($booking->time_end->isFuture())
-                    <a href="{{ route('bookings.pay', $booking) }}" class="mt-1 inline-block text-sea-700 underline">Оплатить</a>
+                    <a href="{{ route('bookings.pay', $booking) }}" class="btn btn-primary mt-3">Оплатить {{ $booking->total_price }}</a>
                 @endif
             @elseif (! $isCancelled)
                 <div class="mt-1 text-ink/70">Бронь станет действительной после подтверждения администратором.</div>
@@ -50,7 +50,7 @@
             @if (! $isCancelled && $booking->time_end->isFuture())
                 <form data-api="/api/bookings/{{ $booking->id }}/cancel" data-method="PATCH"
                       data-confirm="Отменить бронь?" class="mt-2">
-                    <button class="text-red-700 hover:underline">Отменить бронь</button>
+                    <button class="btn btn-danger !py-1">Отменить бронь</button>
                 </form>
             @endif
 
@@ -72,7 +72,7 @@
                         </select>
                     </label>
                     <textarea name="text" rows="3" maxlength="5000" placeholder="Отзыв" class="block w-full"></textarea>
-                    <button class="bg-sea-700 px-3 py-1.5 text-white hover:bg-sea-800">Отправить отзыв</button>
+                    <button class="btn btn-primary">Отправить отзыв</button>
                 </form>
             @endif
         </article>

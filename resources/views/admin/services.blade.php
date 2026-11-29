@@ -7,7 +7,7 @@
         <p data-error class="hidden w-full text-red-700"></p>
         <label>Название<br><input type="text" name="name" required maxlength="255"></label>
         <label>Цена за час<br><input type="number" name="price_hour"min="0" step="0.01" required class="w-28"></label>
-        <button class="bg-gray-900 px-4 py-1.5 text-white hover:bg-gray-700">Добавить</button>
+        <button class="btn btn-primary">Добавить</button>
     </form>
 
     <table class="w-full border-collapse text-left text-sm">

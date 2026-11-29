@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\StaffService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class StaffController extends Controller
 {
+    public function __construct(private readonly StaffService $staff)
+    {
+    }
+
     // GET /admin/staff
     public function index(): JsonResponse
     {
@@ -24,26 +29,12 @@ class StaffController extends Controller
             'password' => 'required|string|min:8',
         ]);
 
-        $staff = new User($data);
-        $staff->is_staff = true;
-        $staff->save();
-
-        return response()->json($staff, 201);
+        return response()->json($this->staff->create($data), 201);
     }
 
-    // GET /staff/schedule: own shifts and assigned services of confirmed bookings
+    // GET /staff/schedule
     public function schedule(Request $request): JsonResponse
     {
-        $user = $request->user();
-
-        return response()->json([
-            'shifts' => $user->shifts()->where('time_end', '>', now())->orderBy('time_start')->get(),
-            'assignments' => $user->assignments()
-                ->whereHas('booking', fn ($q) => $q->active())
-                ->where('time_end', '>', now())
-                ->with(['service', 'booking.house'])
-                ->orderBy('time_start')
-                ->get(),
-        ]);
+        return response()->json($this->staff->schedule($request->user()));
     }
 }

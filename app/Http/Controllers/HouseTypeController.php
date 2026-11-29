@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\HouseType;
+use App\Services\HouseTypeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class HouseTypeController extends Controller
 {
+    public function __construct(private readonly HouseTypeService $houseTypes)
+    {
+    }
+
     // GET /house-types
     public function index(): JsonResponse
     {
@@ -47,11 +52,7 @@ class HouseTypeController extends Controller
     // DELETE /admin/house-types/{house_type}
     public function destroy(HouseType $houseType): JsonResponse
     {
-        if ($houseType->houses()->withTrashed()->exists()) {
-            return response()->json(['message' => 'Тип используется домиками.'], 409);
-        }
-
-        $houseType->delete();
+        $this->houseTypes->delete($houseType);
 
         return response()->json(null, 204);
     }

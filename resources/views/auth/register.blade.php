@@ -3,7 +3,7 @@
 @section('title', 'Регистрация')
 
 @section('content')
-    <form method="POST" action="{{ route('register') }}" class="mx-auto max-w-sm space-y-4">
+    <form method="POST" action="{{ route('register') }}" class="card mx-auto max-w-sm space-y-4 p-6">
         @csrf
         <h1 class="text-xl font-semibold">Регистрация</h1>
 
@@ -27,7 +27,7 @@
             <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password" class="mt-1 block w-full">
         </label>
 
-        <button class="bg-sea-700 px-4 py-2 text-sm text-white hover:bg-sea-800">Зарегистрироваться</button>
+        <button class="btn btn-primary w-full !py-2.5">Зарегистрироваться</button>
         <p class="text-sm">Уже есть аккаунт? <a href="{{ route('login') }}" class="text-sea-700 underline">Войти</a></p>
     </form>
 @endsection

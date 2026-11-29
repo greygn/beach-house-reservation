@@ -48,7 +48,6 @@ class Addon extends Model
             $events[] = [$end, 0, -(int) $row->quantity];
         }
 
-        // At equal time, ends (0) go before starts (1): back-to-back bookings do not overlap.
         usort($events, fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
 
         $current = $peak = 0;
@@ -65,7 +64,6 @@ class Addon extends Model
         return max(0, $this->quantity - $this->peakReserved($from, $to));
     }
 
-    /** Max units reserved at once by any booking that has not ended yet. */
     public function peakReservedFuture(): int
     {
         return $this->peakReserved(now(), Carbon::create(9999, 12, 31));

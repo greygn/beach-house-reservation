@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Addon;
-use App\Http\Controllers\Concerns\HandlesPictures;
+use App\Services\AddonService;
+use App\Services\PictureService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class AddonController extends Controller
 {
-    use HandlesPictures;
+    public function __construct(private readonly AddonService $addons)
+    {
+    }
 
     // GET /addons
     public function index(): JsonResponse
@@ -26,18 +29,10 @@ class AddonController extends Controller
             'time_end' => 'required|date|after:time_start',
         ]);
 
-        $from = Carbon::parse($data['time_start']);
-        $to = Carbon::parse($data['time_end']);
-
-        $addons = Addon::all()->map(fn (Addon $addon) => [
-            'id' => $addon->id,
-            'addon_name' => $addon->addon_name,
-            'price_hour' => $addon->price_hour,
-            'quantity' => $addon->quantity,
-            'available' => $addon->availableBetween($from, $to),
-        ]);
-
-        return response()->json($addons);
+        return response()->json($this->addons->availability(
+            Carbon::parse($data['time_start']),
+            Carbon::parse($data['time_end']),
+        ));
     }
 
     // GET /admin/addons/{addon}
@@ -51,12 +46,12 @@ class AddonController extends Controller
     {
         $data = $request->validate([
             'addon_name' => 'required|string|max:255',
-            ...$this->pictureRules(),
+            ...PictureService::rules(),
             'quantity' => 'required|integer|min:0',
             'price_hour' => 'required|numeric|min:0',
         ]);
 
-        return response()->json(Addon::create($this->applyPicture($request, 'addons', null, $data)), 201);
+        return response()->json($this->addons->create($data, $request->file('picture')), 201);
     }
 
     // PUT/PATCH /admin/addons/{addon}
@@ -64,35 +59,18 @@ class AddonController extends Controller
     {
         $data = $request->validate([
             'addon_name' => 'sometimes|string|max:255',
-            ...$this->pictureRules(),
+            ...PictureService::rules(),
             'quantity' => 'sometimes|integer|min:0',
             'price_hour' => 'sometimes|numeric|min:0',
         ]);
 
-        // Quantity cannot drop below the peak already promised to unfinished bookings.
-        if (isset($data['quantity']) && $data['quantity'] < $addon->quantity) {
-            $reserved = $addon->peakReservedFuture();
-
-            if ($data['quantity'] < $reserved) {
-                return response()->json([
-                    'message' => "Количество не может быть меньше уже забронированного ({$reserved}).",
-                ], 422);
-            }
-        }
-
-        $addon->update($this->applyPicture($request, 'addons', $addon->picture, $data));
-
-        return response()->json($addon);
+        return response()->json($this->addons->update($addon, $data, $request->file('picture')));
     }
 
     // DELETE /admin/addons/{addon}
     public function destroy(Addon $addon): JsonResponse
     {
-        if ($addon->hasFutureBookings()) {
-            return response()->json(['message' => 'Аддон используется в подтверждённых или будущих бронях.'], 409);
-        }
-
-        $addon->delete();
+        $this->addons->delete($addon);
 
         return response()->json(null, 204);
     }

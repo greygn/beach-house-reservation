@@ -3,7 +3,7 @@
 @section('title', 'Новый пароль')
 
 @section('content')
-    <form method="POST" action="{{ route('password.store') }}" class="mx-auto max-w-sm space-y-4">
+    <form method="POST" action="{{ route('password.store') }}" class="card mx-auto max-w-sm space-y-4 p-6">
         @csrf
         <h1 class="text-xl font-semibold">Новый пароль</h1>
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
@@ -20,6 +20,6 @@
             <input type="password" name="password_confirmation" required autocomplete="new-password" class="mt-1 block w-full">
         </label>
 
-        <button class="bg-sea-700 px-4 py-2 text-sm text-white hover:bg-sea-800">Сменить пароль</button>
+        <button class="btn btn-primary w-full !py-2.5">Сменить пароль</button>
     </form>
 @endsection

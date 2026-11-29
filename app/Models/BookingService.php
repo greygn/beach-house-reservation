@@ -27,7 +27,6 @@ class BookingService extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // Can $user take this slot: shift covers it, no other confirmed job overlaps (at any house).
     public function canBeTakenBy(User $user): bool
     {
         return $user->is_staff

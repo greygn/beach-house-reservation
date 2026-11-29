@@ -2,37 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\House;
 use App\Models\Review;
-use App\Models\Status;
+use App\Services\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
+    public function __construct(private readonly ReviewService $reviews)
+    {
+    }
+
     // GET /houses/{house}/reviews (published only)
     public function indexByHouse(House $house): JsonResponse
     {
-        $reviews = Review::whereHas('booking', fn ($q) => $q->where('house_id', $house->id))
-            ->published()
-            ->with('booking.user:id,name')
-            ->latest('review_date')
-            ->paginate();
-
-        return response()->json($reviews);
+        return response()->json($this->reviews->publishedForHouse($house)->paginate());
     }
 
     // GET /admin/reviews?status_id=
     public function index(Request $request): JsonResponse
     {
-        $reviews = Review::with(['status', 'booking.user', 'booking.house'])
-            ->when($request->query('status_id'), fn ($q, $id) => $q->where('status_id', $id))
-            ->latest('review_date')
-            ->paginate();
-
-        return response()->json($reviews);
+        return response()->json($this->reviews->adminQuery($request->query('status_id'))->paginate());
     }
 
     // POST /bookings/{booking}/review
@@ -40,29 +32,14 @@ class ReviewController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 403);
 
-        if ($booking->status !== BookingStatus::Active) {
-            return response()->json(['message' => 'Отзыв можно оставить только на подтверждённую бронь.'], 422);
-        }
-
-        if ($booking->time_end->isFuture()) {
-            return response()->json(['message' => 'Отзыв можно оставить только после окончания брони.'], 422);
-        }
-
-        if ($booking->review()->exists()) {
-            return response()->json(['message' => 'На эту бронь уже есть отзыв.'], 422);
-        }
+        $this->reviews->assertReviewable($booking);
 
         $data = $request->validate([
             'rating' => 'required|integer|min:1|max:5',
             'text' => 'nullable|string|max:5000',
         ]);
 
-        $review = $booking->review()->create($data + [
-            'status_id' => Status::where('name', Status::PENDING)->firstOrFail()->id,
-            'review_date' => now(),
-        ]);
-
-        return response()->json($review->load('status'), 201);
+        return response()->json($this->reviews->create($booking, $data), 201);
     }
 
     // PATCH /admin/reviews/{review}/status
@@ -72,8 +49,6 @@ class ReviewController extends Controller
             'status_id' => 'required|exists:statuses,id',
         ]);
 
-        $review->update($data);
-
-        return response()->json($review->load('status'));
+        return response()->json($this->reviews->updateStatus($review, $data['status_id']));
     }
 }

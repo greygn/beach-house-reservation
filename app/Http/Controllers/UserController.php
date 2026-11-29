@@ -3,10 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+
 class UserController extends Controller
 {
+    public function __construct(private readonly UserService $users)
+    {
+    }
+
     // GET /admin/users
     public function index(): JsonResponse
     {
@@ -30,31 +36,13 @@ class UserController extends Controller
             'is_admin' => 'sometimes|boolean',
         ]);
 
-        if (array_key_exists('is_admin', $data)) {
-            if ($user->is($request->user()) && ! $data['is_admin']) {
-                return response()->json(['message' => 'Нельзя снять права администратора с самого себя.'], 422);
-            }
-            $user->is_admin = $data['is_admin'];
-            unset($data['is_admin']);
-        }
-
-        $user->fill($data)->save();
-
-        return response()->json($user);
+        return response()->json($this->users->update($user, $request->user(), $data));
     }
 
     // DELETE /admin/users/{user}
     public function destroy(Request $request, User $user): JsonResponse
     {
-        if ($user->is($request->user())) {
-            return response()->json(['message' => 'Нельзя удалить самого себя.'], 409);
-        }
-
-        if ($user->bookings()->active()->where('time_end', '>', now())->exists()) {
-            return response()->json(['message' => 'У пользователя есть активные или будущие брони.'], 409);
-        }
-
-        $user->delete();
+        $this->users->delete($user, $request->user());
 
         return response()->json(null, 204);
     }

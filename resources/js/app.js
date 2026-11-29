@@ -236,3 +236,27 @@ document.addEventListener('input', (e) => {
     }
     e.target.value = mask(e.target.value);
 });
+
+// Scrollable containers that open at a given hour (week calendar).
+document.querySelectorAll('[data-scroll-hour]').forEach((el) => {
+    const hour = parseFloat(getComputedStyle(el).getPropertyValue('--hour')) * 16 || 48;
+    el.scrollTop = Number(el.dataset.scrollHour) * hour;
+});
+
+// Booking approval: a staff member picked for one service disappears from the other services of the same booking.
+document.addEventListener('change', (e) => {
+    const changed = e.target.closest('select[name^="assignments["]');
+    if (!changed) return;
+
+    const group = [...document.querySelectorAll('select[name^="assignments["]')].filter((s) => s.getAttribute('form') === changed.getAttribute('form'));
+
+    group.forEach((select) => {
+        const takenElsewhere = new Set(group.filter((s) => s !== select && s.value).map((s) => s.value));
+
+        [...select.options].forEach((option) => {
+            const taken = option.value !== '' && takenElsewhere.has(option.value);
+            option.disabled = taken;
+            option.hidden = taken;
+        });
+    });
+});

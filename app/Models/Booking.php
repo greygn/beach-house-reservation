@@ -41,7 +41,6 @@ class Booking extends Model
         return $this->hasOne(Review::class);
     }
 
-    // Admin filters: house, status, bookings overlapping a date range.
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query
@@ -51,7 +50,6 @@ class Booking extends Model
             ->when($filters['date_to'] ?? null, fn ($q, $d) => $q->where('time_start', '<', Carbon::parse($d)->endOfDay()));
     }
 
-    // Cancelled bookings hold neither the house nor addon stock.
     public function scopeActive(Builder $query): Builder
     {
         return $query->where($query->getModel()->qualifyColumn('status'), BookingStatus::Active->value);

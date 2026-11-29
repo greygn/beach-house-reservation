@@ -13,11 +13,12 @@ Route::middleware(['auth', 'staff'])->get('/staff', [SiteController::class, 'sta
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', [AdminController::class, 'bookings'])->name('admin.bookings');
+    Route::get('/stats', [AdminController::class, 'stats'])->name('admin.stats');
+    Route::get('/calendar', [AdminController::class, 'calendar'])->name('admin.calendar');
     Route::get('/reviews', [AdminController::class, 'reviews'])->name('admin.reviews');
     Route::get('/houses', [AdminController::class, 'houses'])->name('admin.houses');
     Route::get('/house-types', [AdminController::class, 'houseTypes'])->name('admin.house-types');
     Route::get('/addons', [AdminController::class, 'addons'])->name('admin.addons');
-    Route::get('/statuses', [AdminController::class, 'statuses'])->name('admin.statuses');
     Route::get('/services', [AdminController::class, 'services'])->name('admin.services');
     Route::get('/staff', [AdminController::class, 'staff'])->name('admin.staff');
     Route::get('/users', [AdminController::class, 'users'])->name('admin.users');

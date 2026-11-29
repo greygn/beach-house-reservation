@@ -9,7 +9,7 @@
         <label>Email<br><input type="email" name="email" required maxlength="255"></label>
         <label>Телефон<br><input type="text" name="phone" required maxlength="20" class="w-36"></label>
         <label>Пароль<br><input type="password" name="password" required minlength="8"></label>
-        <button class="bg-gray-900 px-4 py-1.5 text-white hover:bg-gray-700">Создать</button>
+        <button class="btn btn-primary">Создать</button>
     </form>
 
     <table class="w-full border-collapse text-left text-sm">

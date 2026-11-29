@@ -3,7 +3,7 @@
 @section('title', 'Восстановление пароля')
 
 @section('content')
-    <form method="POST" action="{{ route('password.email') }}" class="mx-auto max-w-sm space-y-4">
+    <form method="POST" action="{{ route('password.email') }}" class="card mx-auto max-w-sm space-y-4 p-6">
         @csrf
         <h1 class="text-xl font-semibold">Восстановление пароля</h1>
 
@@ -16,6 +16,6 @@
             @error("email")<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
         </label>
 
-        <button class="bg-sea-700 px-4 py-2 text-sm text-white hover:bg-sea-800">Отправить ссылку</button>
+        <button class="btn btn-primary w-full !py-2.5">Отправить ссылку</button>
     </form>
 @endsection

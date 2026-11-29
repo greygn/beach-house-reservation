@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shift;
+use App\Services\ShiftService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class ShiftController extends Controller
 {
+    public function __construct(private readonly ShiftService $shifts)
+    {
+    }
+
     // POST /admin/shifts
     public function store(Request $request): JsonResponse
     {
@@ -19,33 +23,13 @@ class ShiftController extends Controller
             'time_end' => 'required|date|after:time_start',
         ]);
 
-        $overlap = Shift::where('user_id', $data['user_id'])
-            ->where('time_start', '<', $data['time_end'])
-            ->where('time_end', '>', $data['time_start'])
-            ->exists();
-
-        if ($overlap) {
-            throw ValidationException::withMessages(['time_start' => 'Смена пересекается с другой сменой сотрудника.']);
-        }
-
-        return response()->json(Shift::create($data), 201);
+        return response()->json($this->shifts->create($data), 201);
     }
 
     // DELETE /admin/shifts/{shift}
     public function destroy(Shift $shift): JsonResponse
     {
-        $assigned = $shift->user->assignments()
-            ->where('time_start', '>=', $shift->time_start)
-            ->where('time_end', '<=', $shift->time_end)
-            ->where('time_end', '>', now())
-            ->whereHas('booking', fn ($q) => $q->active())
-            ->exists();
-
-        if ($assigned) {
-            return response()->json(['message' => 'В смене есть назначенные услуги.'], 409);
-        }
-
-        $shift->delete();
+        $this->shifts->delete($shift);
 
         return response()->json(null, 204);
     }

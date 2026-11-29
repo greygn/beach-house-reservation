@@ -16,7 +16,7 @@
 
     <h2 class="mb-2 font-semibold">Назначенные услуги</h2>
     @forelse ($assignments as $job)
-        <article class="mb-3 border border-sand-300 bg-sand-50 p-3 text-sm">
+        <article class="card-sand mb-3 p-4 text-sm">
             <div class="font-semibold">{{ $job->service->name }}</div>
             <div>{{ $job->time_start->format('d.m.Y H:i') }} — {{ $job->time_end->format('d.m.Y H:i') }}</div>
             <div>Место: {{ $job->booking->house->name }}</div>
